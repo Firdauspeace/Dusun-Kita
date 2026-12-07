@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Jaga Dusun — Game</title>
+<meta name="description" content="Game jaga dusun durian: 50 level, pembantu dan senjata naik taraf.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Jaga Dusun">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#081607;
@@ -1809,6 +1814,24 @@ function hideOverlay() {
   card.innerHTML = "";
 }
 
+// Installable app: offline cache, "Pasang App" button (Android/PC) and an Add to Home Screen tip for iPhone.
+const standalone = !!(window.matchMedia && matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches) || navigator.standalone === true;
+let installPrompt = null;
+const showIosHint = !standalone && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; if (!G) renderMenu(); });
+window.addEventListener("appinstalled", () => { installPrompt = null; if (!G) renderMenu(); });
+async function installApp() {
+  if (!installPrompt) return;
+  const p = installPrompt;
+  installPrompt = null;
+  p.prompt();
+  await p.userChoice.catch(() => {});
+  if (!G) renderMenu();
+}
+
 function renderMenu() {
   const hi = getHigh();
   const lv = getLevel();
@@ -1837,6 +1860,8 @@ function renderMenu() {
     ${lv > 1 ? `<button class="btn" data-action="continue">SAMBUNG LEVEL ${lv}</button>
     <button class="btn ghost" data-action="start">MULA DARI LEVEL 1</button>` : '<button class="btn" data-action="start">MULA MAIN</button>'}
     ${canFullscreen() ? '<button class="btn ghost" data-action="fs">⛶ SKRIN PENUH</button>' : ""}
+    ${installPrompt ? '<button class="btn ghost" data-action="install">📲 PASANG APP</button>' : ""}
+    ${showIosHint ? '<div class="hint">📲 Nak pasang? Tekan butang <b>Kongsi</b> di Safari, kemudian <b>Add to Home Screen</b>.</div>' : ""}
     <p class="foot">${touch.enabled ? "Kemajuan level disimpan • Putar fon mendatar untuk ruang lebih luas" : "Tekan <b>Enter</b> untuk sambung • Kemajuan level disimpan"}</p>
   `;
   overlay.classList.add("show");
@@ -1965,6 +1990,7 @@ overlay.addEventListener("click", (e) => {
   else if (a === "next") nextLevel();
   else if (a === "resume") resumeGame();
   else if (a === "fs") toggleFullscreen();
+  else if (a === "install") installApp();
   else if (a === "menu") {
     G = null;
     touch.move = touch.aim = null;

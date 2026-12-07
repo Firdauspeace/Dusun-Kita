@@ -12,6 +12,13 @@ Game tembak kasual untuk kanak-kanak dalam Bahasa Melayu. Jaga pokok durian di d
 - Senjata naik taraf setiap level (damage, kelajuan tembak, das peluru). Nama senjata bertukar setiap 5 level, dari Lastik Kayu sampai Meriam Emas Pahlawan.
 - Kemajuan level disimpan dalam `localStorage` browser, jadi boleh sambung kemudian.
 
+## Pasang sebagai app
+
+- **Android (Chrome) / PC (Chrome, Edge):** buka pautan di atas, tekan butang **📲 PASANG APP** dalam menu, atau pilih "Add to Home screen" / "Install app" dalam menu browser.
+- **iPhone / iPad (Safari):** tekan butang **Kongsi**, kemudian pilih **Add to Home Screen**.
+
+Selepas dipasang, game dibuka skrin penuh dan boleh dimain tanpa internet.
+
 ## Kawalan
 
 - **PC:** WASD / anak panah untuk gerak, mouse + klik / Space untuk tembak, Shift / klik kanan untuk Power Shot, P rehat, M bisu.
@@ -20,6 +27,8 @@ Game tembak kasual untuk kanak-kanak dalam Bahasa Melayu. Jaga pokok durian di d
 ## Fail
 
 - `index.html`: keseluruhan game (HTML, CSS, JavaScript). Boleh dibuka terus dalam browser.
+- `manifest.webmanifest`, `icons/`: maklumat dan ikon app.
+- `sw.js`: service worker untuk main offline. Naikkan `VERSION` dalam fail ini setiap kali game diubah, supaya app yang sudah dipasang dapat versi baru.
 
 Bunyi dijana terus dengan Web Audio, jadi tiada fail audio.
 
