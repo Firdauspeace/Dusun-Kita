@@ -1,37 +1,38 @@
-// Service worker for Jaga Dusun: keeps the game playable offline.
-// Bump VERSION whenever a game file changes, so installed apps pick up the new files.
-const VERSION = 'v1';
-const APP_CACHE = `dusun-app-${VERSION}`;
-const APP_FILES = [
+// Service worker Jaga Dusun: simpan fail untuk main tanpa internet.
+const CACHE = 'jaga-dusun-v1';
+const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png',
+  './icons/apple-touch-icon.png'
 ];
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(APP_CACHE).then(c => c.addAll(APP_FILES)).then(() => self.skipWaiting()));
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
+self.addEventListener('activate', e => {
+  e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('dusun-app-') && k !== APP_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // Saved copy first, network as fallback; page loads fall back to the cached game offline.
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(cached => cached || fetch(req).catch(() =>
-      req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
+// Network dulu (dapat versi terbaru), kalau offline guna cache.
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true })
+        .then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });

@@ -28,7 +28,7 @@ Selepas dipasang, game dibuka skrin penuh dan boleh dimain tanpa internet.
 
 - `index.html`: keseluruhan game (HTML, CSS, JavaScript). Boleh dibuka terus dalam browser.
 - `manifest.webmanifest`, `icons/`: maklumat dan ikon app.
-- `sw.js`: service worker untuk main offline. Naikkan `VERSION` dalam fail ini setiap kali game diubah, supaya app yang sudah dipasang dapat versi baru.
+- `sw.js`: service worker untuk main offline. Ia ambil versi terbaru dari internet dulu, dan guna salinan simpanan bila offline.
 
 Bunyi dijana terus dengan Web Audio, jadi tiada fail audio.
 

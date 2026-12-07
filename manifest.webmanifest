@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Jaga Dusun",
   "short_name": "Jaga Dusun",
-  "description": "Game jaga dusun durian: 50 level, pembantu dan senjata naik taraf.",
+  "description": "Jaga pokok durian di dusun daripada haiwan yang nak curi buah. 50 level!",
   "lang": "ms",
   "start_url": "./",
   "scope": "./",
@@ -15,7 +15,6 @@
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
