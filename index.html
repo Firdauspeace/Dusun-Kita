@@ -283,40 +283,59 @@ const ENEMY = {
   landak:    { name: "Landak",       hp: 120,  speed: 62,  r: 21, dmg: 14, score: 40,  xp: 3, emoji: "🦔" },
   orangutan: { name: "Orang Utan",   hp: 170,  speed: 88,  r: 25, dmg: 16, score: 55,  xp: 3, emoji: "🦧" },
   beruang:   { name: "Beruang Madu", hp: 240,  speed: 72,  r: 29, dmg: 20, score: 70,  xp: 4, emoji: "🐻" },
-  gajah:     { name: "Gajah",        hp: 1100, speed: 40,  r: 56, dmg: 32, score: 900, xp: 10, boss: true, emoji: "🐘" }
+  gajah:     { name: "Gajah",        hp: 1100, speed: 40,  r: 56, dmg: 32, score: 900, xp: 10, boss: true, emoji: "🐘" },
+  // zaman dinosaur (level 51-100)
+  dinokecil: { name: "Dino Kecil",     hp: 40,   speed: 200, r: 14, dmg: 6,  score: 30,   xp: 2,  emoji: "🦎" },
+  raptor:    { name: "Raptor",         hp: 150,  speed: 175, r: 20, dmg: 14, score: 80,   xp: 4,  emoji: "🦖" },
+  bronto:    { name: "Brontosaurus",   hp: 600,  speed: 55,  r: 34, dmg: 26, score: 150,  xp: 6,  emoji: "🦕" },
+  trex:      { name: "T-Rex",          hp: 850,  speed: 80,  r: 38, dmg: 32, score: 220,  xp: 7,  emoji: "🦖" },
+  trexraja:  { name: "T-Rex Raja",     hp: 2600, speed: 46,  r: 66, dmg: 40, score: 2000, xp: 14, boss: true, emoji: "🦖" },
+  brontoraja:{ name: "Bronto Gergasi", hp: 3600, speed: 34,  r: 72, dmg: 44, score: 2500, xp: 16, boss: true, emoji: "🦕" }
 };
-// [jenis, level mula muncul, berat]
+// [jenis, level mula muncul, berat, level akhir (pilihan)]
 const POOL = [
-  ["monyet", 1, 3], ["tupai", 2, 2], ["licah", 3, 2], ["burung", 4, 2], ["beruk", 6, 1.5],
-  ["kelawar", 8, 2], ["musang", 11, 1.5], ["landak", 15, 1.2], ["orangutan", 19, 1.2], ["beruang", 24, 1]
+  ["monyet", 1, 3, 50], ["tupai", 2, 2, 50], ["licah", 3, 2, 50], ["burung", 4, 2, 50], ["beruk", 6, 1.5],
+  ["kelawar", 8, 2, 50], ["musang", 11, 1.5], ["landak", 15, 1.2], ["orangutan", 19, 1.2], ["beruang", 24, 1],
+  ["dinokecil", 51, 3], ["raptor", 51, 4], ["bronto", 56, 2.5], ["trex", 62, 1.5]
 ];
-const MAX_LEVEL = 50;
+const DINO_LEVEL = 51;
+const MAX_LEVEL = 100;
 const WEAPONS = [
   ["🪵", "Lastik Kayu"], ["🔴", "Lastik Getah Merah"], ["⚙️", "Lastik Besi"], ["✌️", "Lastik Berkembar"],
   ["🎋", "Senapang Buluh"], ["💨", "Senapang Angin"], ["🥥", "Meriam Kelapa"], ["🎆", "Meriam Buluh"],
-  ["🍈", "Pelancar Durian"], ["👑", "Meriam Emas Pahlawan"]
+  ["🍈", "Pelancar Durian"], ["👑", "Meriam Emas Pahlawan"],
+  ["⚡", "Senapang Petir"], ["🔥", "Pelontar Api"], ["❄️", "Meriam Ais"], ["🌪️", "Meriam Puting Beliung"],
+  ["☄️", "Pelancar Meteor"], ["🔆", "Senapang Laser"], ["💎", "Meriam Kristal"], ["🌋", "Meriam Gunung Berapi"],
+  ["🚀", "Pelancar Roket"], ["🌟", "Meriam Bintang Sakti"]
 ];
 function weaponFor(L) {
   const w = WEAPONS[Math.min(WEAPONS.length - 1, Math.floor((L - 1) / 5))];
   return {
     icon: w[0], name: w[1],
     dmg: Math.round(12 + (L - 1) * 2.2),
-    fireRate: Math.max(0.07, 0.17 * Math.pow(0.975, L - 1)),
-    pellets: 1 + Math.floor((L - 1) / 12),
+    fireRate: Math.max(0.045, 0.17 * Math.pow(0.982, L - 1)),
+    pellets: Math.min(8, 1 + Math.floor((L - 1) / 12)),
     bulletR: 5.2 + (L - 1) * 0.05
   };
 }
-const HELPERS = [["PAK ABU", "👨‍🌾", "#2f7d8c"], ["KAK SITI", "👩‍🌾", "#a0458c"]];
-const helperDmg = (L) => Math.round(6 + L * 1.2);
-const helperRate = (L) => Math.max(0.25, 0.9 - L * 0.013);
-const helperCount = (L) => (L >= 25 ? 2 : 1);
+const HELPERS = [["PAK ABU", "👨‍🌾", "#2f7d8c"], ["KAK SITI", "👩‍🌾", "#a0458c"], ["ABANG ALI", "🧑‍🌾", "#b8741a"]];
+const helperDmg = (L) => Math.round(6 + L * 1.6);
+const helperShots = (L) => 2 + (L - 1) * 0.12; // tembakan sesaat: naik satu tahap setiap level, satu peluru setiap tembakan
+const helperRate = (L) => 1 / helperShots(L);
+const SHIELDS = 2; // shield pokok & setiap pembantu, penuh semula setiap level
+const helperCount = (L) => (L >= 20 ? 3 : L >= 10 ? 2 : 1);
 function bossesFor(L) {
   if (L % 5) return [];
-  if (L === MAX_LEVEL) return ["gajah", "gajah", "babihutan", "babihutan"];
+  if (L === MAX_LEVEL) return ["trexraja", "trexraja", "brontoraja", "brontoraja"];
+  if (L >= 90) return ["trexraja", "brontoraja"];
+  if (L >= 75) return ["brontoraja"];
+  if (L > 50) return ["trexraja"];
+  if (L === 50) return ["gajah", "gajah", "babihutan", "babihutan"];
   if (L >= 40) return ["gajah", "babihutan"];
   return L >= 30 ? ["gajah"] : ["babihutan"];
 }
-const ICON = { durian: "🍈", roti: "🍞", kopi: "☕", sambal: "🌶️", tin: "🛡️" };
+const ICON = { durian: "🍈", roti: "🍞", kopi: "☕", sambal: "🌶️", tin: "🛡️", elektrik: "⚡", air: "💧", bazooka: "💣", roket: "🚀" };
+const POWER_TIME = 10; // saat setiap kuasa khas
 
 function getHigh() {
   try { return +localStorage.getItem("jagaDusunHigh") || 0; } catch (e) { return 0; }
@@ -346,6 +365,7 @@ function resetGame(startLevel) {
       boost: 0, spread: 0, shield: 0, invuln: 0,
       dmg: w.dmg, fireRate: w.fireRate, pellets: w.pellets, bulletR: w.bulletR, step: 0.15
     },
+    elec: 0, water: 0, bazooka: 0, rocket: 0, rocketCd: 0, zaps: [],
     tree: { x: W / 2, y: H / 2, r: 54 * unit, shake: 0 },
     enemies: [], bullets: [], particles: [], floats: [], pickups: [], helpers: [],
     spawnLeft: 0, spawnTimer: 0, spawnInterval: 0.8,
@@ -360,7 +380,9 @@ function resetGame(startLevel) {
 function startWave(n) {
   G.wave = n;
   G.waveActive = true;
-  G.spawnLeft = 3 + Math.floor(n * 1.8);
+  G.spawnLeft = Math.min(130, 3 + Math.floor(n * 1.8));
+  G.treeShield = SHIELDS;
+  for (const h of G.helpers) { h.shield = SHIELDS; h.stun = 0; }
   G.spawnInterval = Math.max(0.22, 0.85 - n * 0.045);
   G.spawnTimer = 0.5;
   G.bossQueue = bossesFor(n);
@@ -368,7 +390,8 @@ function startWave(n) {
   const w = weaponFor(n);
   G.banner = {
     text: "LEVEL " + n,
-    sub: G.bossQueue.length ? "⚠ " + [...new Set(G.bossQueue)].map((b) => ENEMY[b].name.toUpperCase()).join(" & ") + " DATANG!"
+    sub: n === DINO_LEVEL ? "🦖 ZAMAN DINOSAUR BERMULA!"
+      : G.bossQueue.length ? "⚠ " + [...new Set(G.bossQueue)].map((b) => ENEMY[b].name.toUpperCase()).join(" & ") + " DATANG!"
       : fresh ? "Haiwan baru: " + ENEMY[fresh[0]].name + "!"
       : w.icon + " " + w.name + " • Pertahankan dusun!",
     t: 2.4, max: 2.4
@@ -395,7 +418,7 @@ function nextLevel() {
   const p = G.player, a = weaponFor(G.wave), b = weaponFor(G.wave + 1);
   // tambah beza sahaja supaya upgrade bintang (XP) kekal
   p.dmg += b.dmg - a.dmg;
-  p.fireRate = Math.max(0.06, p.fireRate * b.fireRate / a.fireRate);
+  p.fireRate = Math.max(0.04, p.fireRate * b.fireRate / a.fireRate);
   p.pellets += b.pellets - a.pellets;
   p.bulletR += b.bulletR - a.bulletR;
   G.mode = "playing";
@@ -405,7 +428,7 @@ function nextLevel() {
 }
 
 function pickType() {
-  const list = POOL.filter((q) => q[1] <= G.wave);
+  const list = POOL.filter((q) => q[1] <= G.wave && G.wave <= (q[3] || MAX_LEVEL));
   let r = Math.random() * list.reduce((s, q) => s + q[2], 0);
   for (const q of list) { r -= q[2]; if (r <= 0) return q[0]; }
   return "monyet";
@@ -416,9 +439,15 @@ function updateHelpers(dt) {
   while (G.helpers.length < helperCount(L)) {
     const i = G.helpers.length;
     G.helpers.push({ name: HELPERS[i][0], icon: HELPERS[i][1], color: HELPERS[i][2],
-      a: i * Math.PI, x: G.tree.x, y: G.tree.y, cd: 0.6, flash: 0, angle: 0 });
+      a: i * TAU / 3, x: G.tree.x, y: G.tree.y, cd: 0.6, flash: 0, angle: 0, shield: SHIELDS, stun: 0, safe: 0 });
   }
   for (const h of G.helpers) {
+    h.safe = Math.max(0, h.safe - dt);
+    if (h.stun > 0) {
+      h.stun -= dt;
+      if (h.stun <= 0) h.safe = 1.5; // sempat bangun sebelum diserang lagi
+      continue;
+    }
     h.a += dt * 0.35;
     const R = G.tree.r * 2.1;
     h.x = G.tree.x + Math.cos(h.a) * R;
@@ -438,7 +467,7 @@ function updateHelpers(dt) {
     h.flash = 0.08;
     G.bullets.push({
       x: h.x + Math.cos(h.angle) * 20 * unit, y: h.y + Math.sin(h.angle) * 20 * unit,
-      vx: Math.cos(h.angle) * 820 * unit, vy: Math.sin(h.angle) * 820 * unit,
+      vx: Math.cos(h.angle) * 1000 * unit, vy: Math.sin(h.angle) * 1000 * unit,
       r: 4.5 * unit, life: 1.1, dmg: helperDmg(L), helper: true
     });
   }
@@ -455,7 +484,7 @@ function spawnEnemy(type) {
   else if (side === 2) { x = rand(0, W); y = H + m; }
   else { x = -m; y = rand(0, H); }
 
-  const hpScale = 1 + (G.wave - 1) * 0.18;
+  const hpScale = 1 + Math.min(G.wave - 1, 49) * 0.18 + Math.max(0, G.wave - 50) * 0.08;
   const spScale = 1 + Math.min(0.5, (G.wave - 1) * 0.025);
   G.enemies.push({
     type: type, x: x, y: y, r: cfg.r * unit,
@@ -476,6 +505,9 @@ function update(dt) {
   p.spread = Math.max(0, p.spread - dt);
   p.shield = Math.max(0, p.shield - dt);
   p.invuln = Math.max(0, p.invuln - dt);
+  for (const k of ["elec", "water", "bazooka", "rocket"]) G[k] = Math.max(0, G[k] - dt);
+  for (let i = G.zaps.length - 1; i >= 0; i--) if ((G.zaps[i].life -= dt) <= 0) G.zaps.splice(i, 1);
+  if (G.rocket > 0 && (G.rocketCd -= dt) <= 0) { G.rocketCd = 0.35; fireRocket(); }
   p.fireTimer = Math.max(0, p.fireTimer - dt);
   p.flash = Math.max(0, p.flash - dt);
   G.power = Math.min(100, G.power + dt * (G.powerRate || 2));
@@ -558,6 +590,7 @@ function update(dt) {
   // ---- bullets ----
   for (let i = G.bullets.length - 1; i >= 0; i--) {
     const b = G.bullets[i];
+    if (b.rocket) steerRocket(b, dt);
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.life -= dt;
@@ -579,8 +612,11 @@ function update(dt) {
             e.flash = 0.12;
             e.kx += b.vx * 0.03;
             e.ky += b.vy * 0.03;
-            particles(b.x, b.y, 4, "#ffe08a");
+            particles(b.x, b.y, 4, b.water ? "#7fd0ff" : "#ffe08a");
             sfx("hit");
+            if (b.water) { e.slow = 2.5; e.kx += b.vx * 0.06; e.ky += b.vy * 0.06; }
+            if (b.zap) zapFrom(e, b.dmg * 0.6);
+            if (b.blast) splash(b.x, b.y, b.blast, b.dmg * 0.6);
             if (e.hp <= 0) killEnemy(e);
           }
           gone = true;
@@ -614,7 +650,8 @@ function update(dt) {
     const wob = Math.sin(e.t * 3.2 + e.seed) * 0.3;
     const wx = dirX * Math.cos(wob) - dirY * Math.sin(wob);
     const wy = dirX * Math.sin(wob) + dirY * Math.cos(wob);
-    const spd = e.speed * (e.charging > 0 ? 2.1 : 1);
+    e.slow = Math.max(0, (e.slow || 0) - dt);
+    const spd = e.speed * (e.charging > 0 ? 2.1 : 1) * (e.slow > 0 ? 0.45 : 1);
     e.x += wx * spd * dt + e.kx * dt;
     e.y += wy * spd * dt + e.ky * dt;
     const damp = Math.exp(-6 * dt);
@@ -626,6 +663,15 @@ function update(dt) {
       stealDurian(e);
       e.kx = -dirX * 150 * unit;
       e.ky = -dirY * 150 * unit;
+    }
+
+    for (const h of G.helpers) {
+      const hx = h.x - e.x, hy = h.y - e.y, hd = Math.hypot(hx, hy) || 1;
+      if (hd > e.r + 17 * unit || e.hitCd > 0) continue;
+      e.hitCd = 0.8;
+      e.kx = -(hx / hd) * 170 * unit;
+      e.ky = -(hy / hd) * 170 * unit;
+      hitHelper(h);
     }
 
     const pdx = p.x - e.x, pdy = p.y - e.y;
@@ -697,7 +743,8 @@ function shoot() {
       y: p.y + Math.sin(ang) * (p.r + 14),
       vx: Math.cos(ang) * 920 * unit,
       vy: Math.sin(ang) * 920 * unit,
-      r: p.bulletR * unit, life: 1.1, dmg: p.dmg
+      r: p.bulletR * unit, life: 1.1, dmg: p.dmg,
+      zap: G.elec > 0, water: G.water > 0, blast: G.bazooka > 0 ? 70 * unit : 0
     });
   }
   p.flash = 0.07;
@@ -707,6 +754,58 @@ function shoot() {
     3, "#ffe9a0"
   );
   sfx("shoot");
+}
+
+// ---- kuasa khas ----
+function nearestEnemy(x, y, skip, maxD) {
+  let best = null, bd = maxD * maxD;
+  for (const e of G.enemies) {
+    if (e.dead || (skip && skip.has(e))) continue;
+    const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function zapFrom(e, dmg) { // elektrik melompat ke 2 musuh berdekatan
+  const hit = new Set([e]);
+  let from = e;
+  for (let k = 0; k < 2; k++) {
+    const t = nearestEnemy(from.x, from.y, hit, 170 * unit);
+    if (!t) break;
+    hit.add(t);
+    G.zaps.push({ x1: from.x, y1: from.y, x2: t.x, y2: t.y, life: 0.12 });
+    t.hp -= dmg; t.flash = 0.12;
+    if (t.hp <= 0) killEnemy(t);
+    from = t;
+  }
+}
+function splash(x, y, R, dmg) { // letupan kecil bazooka / roket (tanpa gegaran besar)
+  G.rings.push({ x: x, y: y, max: R, life: 0.3, maxLife: 0.3 });
+  particles(x, y, 10, "#ff9a3c");
+  for (const e of G.enemies) {
+    if (e.dead || Math.hypot(e.x - x, e.y - y) > R + e.r) continue;
+    e.hp -= dmg; e.flash = 0.15;
+    if (e.hp <= 0) killEnemy(e);
+  }
+}
+function fireRocket() {
+  const p = G.player, t = nearestEnemy(p.x, p.y, null, 700 * unit);
+  if (!t) return;
+  const a = Math.atan2(t.y - p.y, t.x - p.x);
+  G.bullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520 * unit, vy: Math.sin(a) * 520 * unit,
+    r: 6 * unit, life: 2.5, dmg: p.dmg * 2, rocket: true, target: t, blast: 90 * unit });
+  sfx("shoot");
+}
+function steerRocket(b, dt) {
+  if (!b.target || b.target.dead) b.target = nearestEnemy(b.x, b.y, null, 700 * unit);
+  if (!b.target) return;
+  const sp = Math.hypot(b.vx, b.vy) + 500 * unit * dt;
+  const want = Math.atan2(b.target.y - b.y, b.target.x - b.x);
+  let cur = Math.atan2(b.vy, b.vx), diff = want - cur;
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  cur += clamp(diff, -6 * dt, 6 * dt);
+  const v = Math.min(sp, 900 * unit);
+  b.vx = Math.cos(cur) * v; b.vy = Math.sin(cur) * v;
 }
 
 function spawnBomb(ang) {
@@ -754,7 +853,28 @@ function explode(b) {
   G.shake = Math.max(G.shake, 14);
   sfx("boom");
 }
+function hitHelper(h) {
+  if (h.stun > 0 || h.safe > 0) return;
+  if (h.shield > 0) {
+    h.shield--;
+    particles(h.x, h.y, 10, "#a8d8ff");
+    addFloat(h.x, h.y - 40 * unit, h.shield ? "🛡️ -1" : "🛡️ PECAH!", "#a8d8ff");
+    sfx("hit");
+    return;
+  }
+  h.stun = 3;
+  addFloat(h.x, h.y - 40 * unit, h.name + " PENGSAN!", "#ff9a9a");
+  sfx("hurt");
+}
 function stealDurian(e) {
+  if (G.treeShield > 0) {
+    G.treeShield--;
+    G.tree.shake = 0.5;
+    particles(G.tree.x, G.tree.y - 20 * unit, 14, "#a8d8ff");
+    addFloat(G.tree.x, G.tree.y - 70 * unit, G.treeShield ? "🛡️ DISEKAT!" : "🛡️ PECAH!", "#a8d8ff");
+    sfx("hit");
+    return;
+  }
   G.durian = Math.max(0, G.durian - (e.boss ? 2 : 1));
   G.tree.shake = 1;
   G.shake = Math.max(G.shake, 7);
@@ -811,7 +931,7 @@ function maybeDrop(e) {
   if (e.boss) n = 3;
   else if (Math.random() < 0.15) n = 1;
   for (let i = 0; i < n; i++) {
-    const types = ["durian", "durian", "roti", "kopi", "sambal", "tin"];
+    const types = ["durian", "durian", "roti", "kopi", "sambal", "tin", "elektrik", "air", "bazooka", "roket"];
     const type = types[Math.floor(Math.random() * types.length)];
     G.pickups.push({
       x: e.x + rand(-22, 22) * unit,
@@ -839,6 +959,18 @@ function collect(pk) {
   } else if (pk.type === "tin") {
     p.shield = 6;
     addFloat(pk.x, pk.y, "KEBAL!", "#a8d8ff");
+  } else if (pk.type === "elektrik") {
+    G.elec = POWER_TIME;
+    addFloat(pk.x, pk.y, "⚡ ELEKTRIK!", "#fff27a");
+  } else if (pk.type === "air") {
+    G.water = POWER_TIME;
+    addFloat(pk.x, pk.y, "💧 AIR!", "#7fd0ff");
+  } else if (pk.type === "bazooka") {
+    G.bazooka = POWER_TIME;
+    addFloat(pk.x, pk.y, "💣 BAZOOKA!", "#ffb27a");
+  } else if (pk.type === "roket") {
+    G.rocket = POWER_TIME;
+    addFloat(pk.x, pk.y, "🚀 ROKET!", "#ff8a8a");
   }
   particles(pk.x, pk.y, 10, "#ffe9a0");
 }
@@ -1047,6 +1179,13 @@ function drawTree() {
   ctx.ellipse(x, y + r * 0.95, r * 1.2, r * 0.4, 0, 0, TAU);
   ctx.fill();
 
+  // shield pokok: satu gelung biru bagi setiap shield
+  ctx.save();
+  ctx.strokeStyle = "rgba(168,216,255,0.7)";
+  ctx.lineWidth = 3 * unit;
+  for (let k = 0; k < (G.treeShield || 0); k++) { ctx.beginPath(); ctx.arc(x, y, r * (1.25 + k * 0.17), 0, TAU); ctx.stroke(); }
+  ctx.restore();
+
   // faint protection ring
   ctx.save();
   ctx.strokeStyle = "rgba(255,215,106,0.10)";
@@ -1201,12 +1340,18 @@ function drawHelpers() {
       ctx.fillStyle = "rgba(180,235,255,0.85)";
       ctx.beginPath(); ctx.arc(Math.cos(h.angle) * r * 1.7, Math.sin(h.angle) * r * 1.7, r * 0.4, 0, TAU); ctx.fill();
     }
+    if (h.stun > 0) ctx.globalAlpha = 0.5;
     ctx.fillStyle = h.color;
     ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "rgba(168,216,255,0.8)";
+    ctx.lineWidth = 2.5 * unit;
+    for (let k = 0; k < h.shield; k++) { ctx.beginPath(); ctx.arc(0, 0, r * (1.3 + k * 0.3), 0, TAU); ctx.stroke(); }
     ctx.font = Math.round(r * 1.5) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(h.icon, 0, 1);
+    ctx.globalAlpha = 1;
+    if (h.stun > 0) ctx.fillText("💫", 0, -r * 1.2);
     ctx.font = "800 " + Math.round(10 * Math.max(unit, 0.95)) + "px " + FONT;
     ctx.lineWidth = 3;
     ctx.strokeStyle = "rgba(0,0,0,0.6)";
@@ -1400,18 +1545,45 @@ function drawBullets() {
       ctx.restore();
       continue;
     }
-    ctx.strokeStyle = b.helper ? "rgba(140,220,255,0.5)" : "rgba(255,225,130,0.5)";
+    if (b.rocket) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 4); // emoji roket condong 45°
+      ctx.font = Math.round(b.r * 3.4) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("🚀", 0, 0);
+      ctx.restore();
+      continue;
+    }
+    const col = b.zap ? "#fff27a" : b.water ? "#7fd0ff" : b.blast ? "#ff9a3c" : b.helper ? "#bfeaff" : "#ffe9a0";
+    ctx.strokeStyle = b.zap ? "rgba(255,242,122,0.6)" : b.water ? "rgba(127,208,255,0.6)" : b.blast ? "rgba(255,154,60,0.6)"
+      : b.helper ? "rgba(140,220,255,0.5)" : "rgba(255,225,130,0.5)";
     ctx.lineWidth = b.r * 1.4;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(b.x - b.vx * 0.012, b.y - b.vy * 0.012);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
-    ctx.fillStyle = b.helper ? "#bfeaff" : "#ffe9a0";
+    ctx.fillStyle = col;
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.r, 0, TAU);
     ctx.fill();
   }
+  ctx.save(); // kilat elektrik
+  ctx.strokeStyle = "#fff27a";
+  ctx.lineWidth = 3 * unit;
+  for (const z of G.zaps) {
+    ctx.globalAlpha = z.life / 0.12;
+    ctx.beginPath();
+    ctx.moveTo(z.x1, z.y1);
+    for (let k = 1; k < 4; k++) {
+      const f = k / 4;
+      ctx.lineTo(z.x1 + (z.x2 - z.x1) * f + rand(-8, 8) * unit, z.y1 + (z.y2 - z.y1) * f + rand(-8, 8) * unit);
+    }
+    ctx.lineTo(z.x2, z.y2);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawRings() {
@@ -1581,6 +1753,10 @@ function drawHUD() {
   if (p.boost > 0) chips.push(["☕", p.boost]);
   if (p.spread > 0) chips.push(["🌶️", p.spread]);
   if (p.shield > 0) chips.push(["🛡️", p.shield]);
+  if (G.elec > 0) chips.push(["⚡", G.elec]);
+  if (G.water > 0) chips.push(["💧", G.water]);
+  if (G.bazooka > 0) chips.push(["💣", G.bazooka]);
+  if (G.rocket > 0) chips.push(["🚀", G.rocket]);
   let cx = 18 * u + SA.l;
   const cy = H - 34 * u - SA.b;
   for (const pair of chips) {
@@ -1837,7 +2013,7 @@ function renderMenu() {
   card.innerHTML = `
     <div class="chips"><span class="chip">🍈 JAGA DUSUN</span><span class="chip">LEVEL ${lv} / ${MAX_LEVEL}</span><span class="chip">TERBAIK ${hi}</span></div>
     <h1>JAGA<br>DUSUN</h1>
-    <p class="lead">50 level! Tupai, monyet, burung, musang, beruang sampai gajah nak curi durian kau. Pak Abu tolong jaga — senjata makin power setiap level!</p>
+    <p class="lead">100 level! Tupai, monyet, beruang, gajah — lepas level 50 dinosaur pula datang curi durian kau! 3 pembantu tolong jaga, pokok &amp; pembantu ada 🛡️🛡️ setiap level, senjata makin power!</p>
     ${hint}
     <div class="controls">
       ${touch.enabled ? `
@@ -1851,7 +2027,7 @@ function renderMenu() {
       <div><b>Rehat / Bisu</b><span>P • M</span></div>`}
     </div>
     <div class="powers">
-      <span>🍈 +durian</span><span>🍞 +nyawa</span><span>☕ laju</span><span>🌶️ 3 das</span><span>🛡️ kebal</span><span>⭐ bintang = upgrade</span>
+      <span>🍈 +durian</span><span>🍞 +nyawa</span><span>☕ laju</span><span>🌶️ 3 das</span><span>🛡️ kebal</span><span>⚡ elektrik</span><span>💧 air</span><span>💣 bazooka</span><span>🚀 roket</span><span>⭐ bintang = upgrade</span>
     </div>
     ${lv > 1 ? `<button class="btn" data-action="continue">SAMBUNG LEVEL ${lv}</button>
     <button class="btn ghost" data-action="start">MULA DARI LEVEL 1</button>` : '<button class="btn" data-action="start">MULA MAIN</button>'}
@@ -1895,7 +2071,7 @@ function renderLevelUp(opts) {
 
 function renderLevelClear(bonus) {
   const L = G.wave, p = G.player, a = weaponFor(L), b = weaponFor(L + 1);
-  const rate = (k) => (1 / Math.max(0.06, p.fireRate * k)).toFixed(1);
+  const rate = (k) => (1 / Math.max(0.04, p.fireRate * k)).toFixed(1);
   const row = (label, x, y) => `<div class="stat"><span>${label}</span><b>${x} ➜ ${y}</b></div>`;
   const newHelper = helperCount(L + 1) > helperCount(L);
   const fresh = POOL.find((q) => q[1] === L + 1);
@@ -1908,9 +2084,11 @@ function renderLevelClear(bonus) {
       ${row("TEMBAKAN/SAAT", rate(1), rate(b.fireRate / a.fireRate))}
       ${row("DAS PELURU", p.pellets, p.pellets + b.pellets - a.pellets)}
       ${row("PEMBANTU DMG", helperDmg(L), helperDmg(L + 1))}
+      ${row("LAJU PEMBANTU", "Lv " + L, "Lv " + (L + 1))}
     </div>
-    ${newHelper ? '<div class="hint">👩‍🌾 <b>KAK SITI</b> datang tolong jaga dusun!</div>' : ""}
-    ${fresh ? `<div class="hint">⚠ Level ${L + 1}: <b>${ENEMY[fresh[0]].name}</b> mula datang!</div>` : ""}
+    ${newHelper ? `<div class="hint">${HELPERS[helperCount(L)][1]} <b>${HELPERS[helperCount(L)][0]}</b> datang tolong jaga dusun!</div>` : ""}
+    ${L + 1 === DINO_LEVEL ? '<div class="hint">🦖 Level 51: <b>ZAMAN DINOSAUR</b> bermula!</div>'
+      : fresh ? `<div class="hint">⚠ Level ${L + 1}: <b>${ENEMY[fresh[0]].name}</b> mula datang!</div>` : ""}
     <br><button class="btn" data-action="next">LEVEL ${L + 1} ➜</button>
     <button class="btn ghost" data-action="menu">MENU</button>
     <p class="foot">Kemajuan disimpan • ${MAX_LEVEL - L} level lagi</p>
@@ -1921,8 +2099,8 @@ function renderLevelClear(bonus) {
 function renderGameOver(reason) {
   const hi = getHigh();
   const win = reason === "win";
-  const title = win ? "🏆 50 LEVEL TAMAT" : reason === "dusun" ? "🍈 DURIAN HABIS" : "💥 AWAK CEDERA";
-  const line = win ? "Tahniah! Semua haiwan dah dihalau. Dusun selamat bersama Pak Abu &amp; Kak Siti!"
+  const title = win ? "🏆 " + MAX_LEVEL + " LEVEL TAMAT" : reason === "dusun" ? "🍈 DURIAN HABIS" : "💥 AWAK CEDERA";
+  const line = win ? "Tahniah! Semua haiwan dan dinosaur dah dihalau. Dusun selamat bersama Pak Abu, Kak Siti &amp; Abang Ali!"
     : reason === "dusun"
     ? "Haiwan dah sapu habis durian kau. Cuba lagi!"
     : "Awak dah tumbang. Dusun tak terjaga.";

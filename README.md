@@ -6,10 +6,13 @@ Game tembak kasual untuk kanak-kanak dalam Bahasa Melayu. Jaga pokok durian di d
 
 ## Ciri
 
-- 50 level. Setiap level ada gelombang haiwan, makin banyak dan makin susah.
-- Haiwan dusun Malaysia: monyet, tupai, burung, beruk, kelawar, musang, landak, orang utan dan beruang madu. Setiap 5 level ada bos: babi hutan, kemudian gajah dari level 30.
-- Pembantu Pak Abu menembak haiwan secara automatik. Kak Siti datang membantu mulai level 25.
-- Senjata naik taraf setiap level (damage, kelajuan tembak, das peluru). Nama senjata bertukar setiap 5 level, dari Lastik Kayu sampai Meriam Emas Pahlawan.
+- 100 level. Setiap level ada gelombang haiwan, makin banyak dan makin susah.
+- Level 1-50: haiwan dusun Malaysia (monyet, tupai, burung, beruk, kelawar, musang, landak, orang utan, beruang madu). Setiap 5 level ada bos: babi hutan, kemudian gajah dari level 30.
+- Level 51-100: zaman dinosaur. Dino Kecil, Raptor, Brontosaurus dan T-Rex. Bos: T-Rex Raja, kemudian Bronto Gergasi dari level 75.
+- 3 pembantu menembak secara automatik (satu peluru setiap tembakan, makin laju setiap level): Pak Abu dari level 1, Kak Siti dari level 10, Abang Ali dari level 20.
+- Shield: pokok dan setiap pembantu ada 2 shield setiap level. Shield pokok menghalang 2 kali curi durian. Bila shield pembantu habis, pembantu pengsan 3 saat.
+- Kuasa khas (10 saat) yang jatuh dari haiwan: ⚡ Elektrik (kilat melompat ke musuh lain), 💧 Air (musuh jadi perlahan), 💣 Bazooka (peluru meletup), 🚀 Roket (roket kejar musuh sendiri).
+- Senjata naik taraf setiap level (damage, kelajuan tembak, das peluru). Nama senjata bertukar setiap 5 level, dari Lastik Kayu sampai Meriam Bintang Sakti.
 - Kemajuan level disimpan dalam `localStorage` browser, jadi boleh sambung kemudian.
 
 ## Pasang sebagai app
