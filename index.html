@@ -285,12 +285,12 @@ const ENEMY = {
   beruang:   { name: "Beruang Madu", hp: 240,  speed: 72,  r: 29, dmg: 20, score: 70,  xp: 4, emoji: "🐻" },
   gajah:     { name: "Gajah",        hp: 1100, speed: 40,  r: 56, dmg: 32, score: 900, xp: 10, boss: true, emoji: "🐘" },
   // zaman dinosaur (level 51-100)
-  dinokecil: { name: "Dino Kecil",     hp: 40,   speed: 200, r: 14, dmg: 6,  score: 30,   xp: 2,  emoji: "🦎" },
-  raptor:    { name: "Raptor",         hp: 150,  speed: 175, r: 20, dmg: 14, score: 80,   xp: 4,  emoji: "🦖" },
-  bronto:    { name: "Brontosaurus",   hp: 600,  speed: 55,  r: 34, dmg: 26, score: 150,  xp: 6,  emoji: "🦕" },
-  trex:      { name: "T-Rex",          hp: 850,  speed: 80,  r: 38, dmg: 32, score: 220,  xp: 7,  emoji: "🦖" },
-  trexraja:  { name: "T-Rex Raja",     hp: 2600, speed: 46,  r: 66, dmg: 40, score: 2000, xp: 14, boss: true, emoji: "🦖" },
-  brontoraja:{ name: "Bronto Gergasi", hp: 3600, speed: 34,  r: 72, dmg: 44, score: 2500, xp: 16, boss: true, emoji: "🦕" }
+  dinokecil: { name: "Dino Kecil",     hp: 40,   speed: 200, r: 14, dmg: 6,  score: 30,   xp: 2,  glow: true, emoji: "🦎" },
+  raptor:    { name: "Raptor",         hp: 150,  speed: 175, r: 20, dmg: 14, score: 80,   xp: 4,  glow: true, emoji: "🦖" },
+  bronto:    { name: "Brontosaurus",   hp: 600,  speed: 55,  r: 34, dmg: 26, score: 150,  xp: 6,  glow: true, emoji: "🦕" },
+  trex:      { name: "T-Rex",          hp: 850,  speed: 80,  r: 38, dmg: 32, score: 220,  xp: 7,  glow: true, emoji: "🦖" },
+  trexraja:  { name: "T-Rex Raja",     hp: 2600, speed: 46,  r: 66, dmg: 40, score: 2000, xp: 14, boss: true, glow: true, emoji: "🦖" },
+  brontoraja:{ name: "Bronto Gergasi", hp: 3600, speed: 34,  r: 72, dmg: 44, score: 2500, xp: 16, boss: true, glow: true, emoji: "🦕" }
 };
 // [jenis, level mula muncul, berat, level akhir (pilihan)]
 const POOL = [
@@ -1395,6 +1395,12 @@ function drawEnemy(e) {
     if (e.charging > 0) {
       ctx.fillStyle = "rgba(255,138,92,0.35)";
       ctx.beginPath(); ctx.arc(0, 0, e.r * 1.1, 0, TAU); ctx.fill();
+    }
+    if (ENEMY[e.type].glow) { // dinosaur hijau gelap: cahaya di belakang supaya nampak atas rumput
+      ctx.fillStyle = "rgba(235,255,190,0.28)";
+      ctx.strokeStyle = "rgba(235,255,190,0.6)";
+      ctx.lineWidth = 2 * unit;
+      ctx.beginPath(); ctx.arc(0, 0, e.r * 1.05, 0, TAU); ctx.fill(); ctx.stroke();
     }
     if (G.tree.x > e.x) ctx.scale(-1, 1); // emoji menghadap kiri; terbalikkan bila ke kanan
     ctx.font = Math.round(e.r * 2.1) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
